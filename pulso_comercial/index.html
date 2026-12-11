@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pulso Comercial — Gestión Comercial para Pymes</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Barra Superior Institucional (30% Azul / Accesibilidad / Navegación) -->
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-name">Pulso Comercial</span>
+          <span class="brand-sub">Distribuidora Central</span>
+        </div>
+      </div>
+
+      <!-- Navegación Enfocada entre las 3 pantallas -->
+      <nav class="main-nav" aria-label="Pantallas principales">
+        <button class="nav-tab active" data-screen="screen-1" aria-pressed="true">
+          <span class="tab-num">1</span>
+          <span class="tab-label">Seguimientos</span>
+        </button>
+        <button class="nav-tab" data-screen="screen-2" aria-pressed="false">
+          <span class="tab-num">2</span>
+          <span class="tab-label">Registrar Cliente</span>
+        </button>
+        <button class="nav-tab" data-screen="screen-3" aria-pressed="false">
+          <span class="tab-num">3</span>
+          <span class="tab-label">Cotizador y Cierre</span>
+        </button>
+      </nav>
+
+      <!-- Controles de Accesibilidad (Tamaño de letra y Contraste) -->
+      <div class="a11y-controls" role="group" aria-label="Opciones de accesibilidad">
+        <div class="font-group" title="Tamaño de texto">
+          <button type="button" class="a11y-btn active" data-scale="1" aria-label="Texto normal">A</button>
+          <button type="button" class="a11y-btn" data-scale="1.12" aria-label="Texto grande">A+</button>
+          <button type="button" class="a11y-btn" data-scale="1.25" aria-label="Texto muy grande">A++</button>
+        </div>
+        <button type="button" id="toggle-contrast" class="a11y-btn contrast-btn" aria-pressed="false" title="Alternar alto contraste">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M12 2a10 10 0 0 1 0 20z" fill="currentColor"></path>
+          </svg>
+          <span>Contraste</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenedor Principal (60% Blanco / 10% Gris) -->
+  <div class="app-layout">
+    <main class="main-workspace" id="main-content">
+
+      <!-- =========================================================
+           PANTALLA 1: SEGUIMIENTOS Y OPORTUNIDADES RÁPIDAS
+           ========================================================= -->
+      <section id="screen-1" class="screen active" aria-labelledby="title-screen-1">
+        <div class="screen-header">
+          <div>
+            <h1 id="title-screen-1">Seguimientos y Oportunidades</h1>
+            <p class="screen-desc">Ubica rápido a quién llamar hoy y guarda notas entre visitas en segundos.</p>
+          </div>
+          <div class="search-box">
+            <input type="search" id="client-search" placeholder="Buscar tienda, contacto o producto..." aria-label="Buscar cliente" />
+          </div>
+        </div>
+
+        <!-- Filtros Visuales de Opción Múltiple (Píldoras de 1 clic) -->
+        <div class="filter-bar" role="group" aria-label="Filtros rápidos de clientes">
+          <button class="filter-pill active" data-filter="all">Todos (5)</button>
+          <button class="filter-pill" data-filter="hoy">Pendientes hoy (2)</button>
+          <button class="filter-pill" data-filter="inactivo">Sin compra +30 días (2)</button>
+          <button class="filter-pill" data-filter="cruzada">Venta cruzada (2)</button>
+        </div>
+
+        <!-- Lista de Clientes -->
+        <div class="cards-grid" id="followup-list"></div>
+
+        <!-- Panel Rápido de Registro de Nota entre Visitas -->
+        <div class="quick-note-card" id="quick-note-panel">
+          <div class="quick-note-header">
+            <h2>Registrar nota rápida de visita o llamada</h2>
+            <span id="save-status-badge" class="status-badge neutral">Listo para guardar</span>
+          </div>
+
+          <form id="quick-note-form" novalidate>
+            <div class="form-row-2">
+              <div class="field-group">
+                <label for="note-client">Cliente</label>
+                <select id="note-client" required>
+                  <option value="Ferretería El Martillo">Ferretería El Martillo (Don Carlos)</option>
+                  <option value="Bodega San José">Bodega San José (Sra. Elena)</option>
+                  <option value="Minimarket La Esquina">Minimarket La Esquina (Luis Pérez)</option>
+                  <option value="Abarrotes Doña Rosa">Abarrotes Doña Rosa (Rosa Gómez)</option>
+                  <option value="Comercial Los Andes">Comercial Los Andes (Marco Díaz)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label>Resultado de la conversación</label>
+                <div class="chip-options" id="outcome-chips" role="radiogroup" aria-label="Resultado de la conversación">
+                  <button type="button" class="choice-chip selected" data-value="Pide cotización">Pide cotización</button>
+                  <button type="button" class="choice-chip" data-value="Llamar mañana">Llamar mañana</button>
+                  <button type="button" class="choice-chip" data-value="Ya tiene stock">Ya tiene stock</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="note-text">Detalle breve (opcional)</label>
+              <input type="text" id="note-text" placeholder="Ej. Pidió revisar precio de cemento y pintura para el viernes..." />
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="btn-save-note" class="btn-primary">
+                Guardar seguimiento
+              </button>
+              <button type="button" id="btn-undo-note" class="btn-secondary hidden">
+                Deshacer último guardado
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           PANTALLA 2: REGISTRO GUIADO DE CLIENTES
+           ========================================================= -->
+      <section id="screen-2" class="screen" aria-labelledby="title-screen-2">
+        <div class="screen-header">
+          <div>
+            <h1 id="title-screen-2">Registrar Nuevo Cliente</h1>
+            <p class="screen-desc">Solo 3 datos básicos para empezar. El sistema guarda tus cambios automáticamente.</p>
+          </div>
+          <div class="autosave-indicator" id="autosave-pill" aria-live="polite">
+            <span class="dot"></span>
+            <span id="autosave-text">Borrador sincronizado</span>
+          </div>
+        </div>
+
+        <div class="two-col-layout">
+          <div class="surface-card">
+            <form id="client-register-form" novalidate>
+              <div class="field-group">
+                <label for="reg-business">Nombre del negocio o tienda <span class="req">*</span></label>
+                <input type="text" id="reg-business" placeholder="Ej. Ferretería Santa Anita" autocomplete="off" />
+                <div id="duplicate-warning" class="inline-alert warning hidden" role="alert">
+                  <strong>Posible cliente duplicado:</strong> Ya existe un negocio con un nombre muy similar. Verifica la lista de la derecha antes de crear uno nuevo.
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="reg-contact">Nombre de la persona que atiende <span class="req">*</span></label>
+                <input type="text" id="reg-contact" placeholder="Ej. Jorge Mendoza" />
+              </div>
+
+              <div class="field-group">
+                <label for="reg-phone">Teléfono o WhatsApp <span class="req">*</span></label>
+                <input type="tel" id="reg-phone" placeholder="Ej. 987 654 321" />
+              </div>
+
+              <div class="field-group">
+                <label>Tipo de pago habitual</label>
+                <div class="chip-options" id="payment-chips">
+                  <button type="button" class="choice-chip selected" data-value="Contado / Transferencia">Contado / Transferencia</button>
+                  <button type="button" class="choice-chip" data-value="Crédito 15 días">Crédito 15 días</button>
+                  <button type="button" class="choice-chip" data-value="Contra entrega">Contra entrega</button>
+                </div>
+              </div>
+
+              <!-- Divulgación Progresiva: Campos opcionales ocultos por defecto -->
+              <div class="progressive-box">
+                <button type="button" id="toggle-extra-fields" class="btn-link" aria-expanded="false">
+                  + Agregar dirección de entrega y RUC (opcional)
+                </button>
+                <div id="extra-fields-container" class="extra-fields hidden">
+                  <div class="field-group">
+                    <label for="reg-ruc">Número de RUC o documento</label>
+                    <input type="text" id="reg-ruc" placeholder="11 dígitos (solo si pide factura)" maxlength="11" />
+                  </div>
+                  <div class="field-group">
+                    <label for="reg-address">Dirección o referencia del local</label>
+                    <input type="text" id="reg-address" placeholder="Ej. Av. Los Próceres 450, frente al mercado" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" id="btn-save-client" class="btn-primary">Guardar cliente</button>
+                <button type="button" id="btn-clear-client" class="btn-secondary">Limpiar formulario</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Lista en vivo de clientes actualizados -->
+          <div class="surface-card">
+            <div class="card-top-row">
+              <h2>Clientes registrados</h2>
+              <span class="badge-blue" id="client-count-badge">5 activos</span>
+            </div>
+            <p class="muted-small">Actualización inmediata en todo el equipo de ventas.</p>
+            <ul class="client-directory" id="registered-clients-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           PANTALLA 3: COTIZADOR Y CIERRE DE VENTA
+           ========================================================= -->
+      <section id="screen-3" class="screen" aria-labelledby="title-screen-3">
+        <div class="screen-header">
+          <div>
+            <h1 id="title-screen-3">Cotizador y Condiciones de Cierre</h1>
+            <p class="screen-desc">Precios y stock actualizados hoy. Valida crédito y tiempos de entrega antes de confirmar.</p>
+          </div>
+          <span class="catalog-sync-tag">Catálogo actualizado: Hoy, 08:30 a. m.</span>
+        </div>
+
+        <div class="two-col-layout quote-grid">
+          <!-- Columna Izquierda: Selección de cliente y productos -->
+          <div class="surface-card">
+            <div class="field-group">
+              <label for="quote-client">Cliente a cotizar</label>
+              <select id="quote-client">
+                <option value="el_martillo">Ferretería El Martillo — Crédito disponible: S/ 2,500</option>
+                <option value="san_jose">Bodega San José — Solo contado (Línea suspendida)</option>
+                <option value="la_esquina">Minimarket La Esquina — Crédito disponible: S/ 800</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label>Condición de pago acordada</label>
+              <div class="chip-options" id="quote-payment-chips">
+                <button type="button" class="choice-chip selected" data-pay="contado">Contado</button>
+                <button type="button" class="choice-chip" data-pay="credito">Crédito 15 días</button>
+              </div>
+            </div>
+
+            <!-- Alertas Preventivas de Crédito y Stock -->
+            <div id="quote-alerts" class="alerts-stack" aria-live="polite"></div>
+
+            <h2 class="section-subtitle">Productos del catálogo</h2>
+            <div class="catalog-list" id="catalog-items"></div>
+          </div>
+
+          <!-- Columna Derecha: Resumen de condiciones y vista previa -->
+          <div class="surface-card summary-card">
+            <h2>Condiciones y Resumen de Venta</h2>
+
+            <div class="conditions-box">
+              <div class="cond-row">
+                <span>Disponibilidad de stock:</span>
+                <strong id="cond-stock-status" class="text-ok">Completo en almacén</strong>
+              </div>
+              <div class="cond-row">
+                <span>Tiempo operativo de entrega:</span>
+                <strong id="cond-delivery-time">24 horas hábiles</strong>
+              </div>
+              <div class="cond-row">
+                <span>Condición de pago:</span>
+                <strong id="cond-payment-label">Contado</strong>
+              </div>
+              <div class="cond-row">
+                <span>Validez de precios:</span>
+                <strong>48 horas</strong>
+              </div>
+            </div>
+
+            <div class="totals-box">
+              <div class="total-line">
+                <span>Subtotal productos</span>
+                <span id="quote-subtotal">S/ 0.00</span>
+              </div>
+              <div class="total-line">
+                <span>Costo de despacho</span>
+                <span id="quote-shipping">S/ 0.00</span>
+              </div>
+              <div class="total-line grand-total">
+                <span>Total a pagar</span>
+                <span id="quote-total">S/ 0.00</span>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="quote-preview-text">Mensaje listo para enviar al cliente</label>
+              <textarea id="quote-preview-text" rows="6" readonly></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" id="btn-copy-quote" class="btn-primary">Copiar cotización para WhatsApp</button>
+              <button type="button" id="btn-confirm-quote" class="btn-secondary">Registrar pedido</button>
+            </div>
+            <div id="quote-feedback" class="inline-alert success hidden" role="status"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =========================================================
+         ASISTENTE HUMAN-AI CONTEXTUAL (PULSO AI)
+         ========================================================= -->
+    <aside class="ai-sidebar" aria-label="Asistente Pulso">
+      <div class="ai-header">
+        <div class="ai-badge">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+          </svg>
+          <span>Asistente Pulso</span>
+        </div>
+        <button type="button" id="ai-refresh-btn" class="ai-mini-btn" title="Actualizar sugerencias">Actualizar</button>
+      </div>
+
+      <div class="ai-body" id="ai-content">
+        <!-- Se llena dinámicamente según la pantalla activa -->
+      </div>
+    </aside>
+  </div>
+
+  <!-- Toast de notificación global -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
