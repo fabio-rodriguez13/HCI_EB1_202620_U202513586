@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="es" class="text-base">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pulso Comercial | Gestión Comercial Simple para Pymes</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#EFF6FF',
+              100: '#DBEAFE',
+              200: '#BFDBFE',
+              600: '#2563EB',
+              700: '#1D4ED8',
+              800: '#1E40AF',
+              900: '#1E3A8A',
+            },
+            neutral: {
+              50: '#F8FAFC',
+              100: '#F1F5F9',
+              200: '#E2E8F0',
+              300: '#CBD5E1',
+              500: '#64748B',
+              600: '#475569',
+              800: '#1E293B',
+              900: '#0F172A',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Configuración base y escalado tipográfico dinámico */
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+    html.font-lg {
+      font-size: 18px; /* 112.5% */
+    }
+    html.font-xl {
+      font-size: 20px; /* 125% */
+    }
+
+    body {
+      background-color: #F8FAFC; /* 60% Blanco / Superficie limpia */
+      color: #0F172A;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Modo Alto Contraste Accesible */
+    body.high-contrast {
+      background-color: #FFFFFF !important;
+      color: #000000 !important;
+    }
+    body.high-contrast .bg-white,
+    body.high-contrast .bg-neutral-50,
+    body.high-contrast .bg-brand-50 {
+      background-color: #FFFFFF !important;
+      border-color: #000000 !important;
+    }
+    body.high-contrast .border-neutral-200,
+    body.high-contrast .border-neutral-300,
+    body.high-contrast .border-brand-100,
+    body.high-contrast .border-brand-200 {
+      border-color: #000000 !important;
+      border-width: 2px !important;
+    }
+    body.high-contrast .text-neutral-500,
+    body.high-contrast .text-neutral-600 {
+      color: #000000 !important;
+      font-weight: 500;
+    }
+    body.high-contrast .bg-brand-700,
+    body.high-contrast .bg-brand-800,
+    body.high-contrast button.bg-brand-700 {
+      background-color: #002B7F !important;
+      color: #FFFFFF !important;
+      border: 2px solid #000000 !important;
+    }
+    body.high-contrast .text-brand-700,
+    body.high-contrast .text-brand-800 {
+      color: #002B7F !important;
+      text-decoration: underline;
+    }
+
+    /* Utilidades de transición y scroll limpio */
+    .fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Ocultar scrollbar horizontal en pills en móvil manteniendo desplazamiento */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-brand-100 selection:text-brand-900">
+
+  <!-- ===================================================================== -->
+  <!-- BARRA SUPERIOR PERSISTENTE (30% Azul + 60% Blanco + Accesibilidad)    -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white border-b border-neutral-200 shadow-sm">
+    <!-- Franja superior de identidad y controles de accesibilidad -->
+    <div class="bg-brand-800 text-white px-4 py-2">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-white text-brand-800 font-bold">
+            <i class="ph-bold ph-pulse"></i>
+          </span>
+          <span class="font-semibold tracking-tight">Pulso Comercial</span>
+          <span class="hidden md:inline text-brand-200">| Distribuidora Central de Suministros</span>
+        </div>
+
+        <!-- Controles de Accesibilidad (Tamaño de letra y Alto Contraste) -->
+        <div class="flex items-center gap-2 sm:gap-3" role="region" aria-label="Opciones de accesibilidad">
+          <div class="flex items-center bg-brand-900/70 rounded-lg p-0.5 border border-brand-700" title="Cambiar tamaño de letra">
+            <span class="px-2 text-brand-200 hidden sm:inline text-xs">Texto:</span>
+            <button type="button" onclick="setFontSize('base')" id="btn-font-base"
+              class="px-2 py-1 rounded-md text-xs font-semibold bg-white text-brand-900 transition" aria-label="Tamaño de texto normal">
+              A
+            </button>
+            <button type="button" onclick="setFontSize('lg')" id="btn-font-lg"
+              class="px-2 py-1 rounded-md text-sm font-semibold text-white hover:bg-brand-700 transition" aria-label="Tamaño de texto grande">
+              A+
+            </button>
+            <button type="button" onclick="setFontSize('xl')" id="btn-font-xl"
+              class="px-2 py-1 rounded-md text-base font-bold text-white hover:bg-brand-700 transition" aria-label="Tamaño de texto extra grande">
+              A++
+            </button>
+          </div>
+
+          <button type="button" onclick="toggleHighContrast()" id="btn-contrast" aria-pressed="false"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-brand-900/70 hover:bg-brand-700 border border-brand-700 text-xs font-medium transition">
+            <i class="ph-bold ph-circle-half"></i>
+            <span>Alto contraste</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navegación Enfocada entre las 3 Pantallas Principales -->
+    <nav class="max-w-7xl mx-auto px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3" aria-label="Navegación principal">
+      <div class="grid grid-cols-3 sm:flex items-center gap-1.5 sm:gap-2 bg-neutral-100 p-1 rounded-xl border border-neutral-200 w-full sm:w-auto">
+        <button type="button" onclick="switchTab('seguimientos')" id="nav-seguimientos"
+          class="nav-tab flex items-center justify-center sm:justify-start gap-2 px-3 sm:px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-brand-700 text-white shadow-sm transition">
+          <i class="ph-bold ph-check-square-offset text-base"></i>
+          <span>1. Seguimientos</span>
+        </button>
+
+        <button type="button" onclick="switchTab('clientes')" id="nav-clientes"
+          class="nav-tab flex items-center justify-center sm:justify-start gap-2 px-3 sm:px-4 py-2.5 rounded-lg text-xs sm:text-sm font-medium text-neutral-600 hover:text-neutral-900 hover:bg-white/60 transition">
+          <i class="ph-bold ph-user-plus text-base"></i>
+          <span>2. Clientes</span>
+        </button>
+
+        <button type="button" onclick="switchTab('cotizador')" id="nav-cotizador"
+          class="nav-tab flex items-center justify-center sm:justify-start gap-2 px-3 sm:px-4 py-2.5 rounded-lg text-xs sm:text-sm font-medium text-neutral-600 hover:text-neutral-900 hover:bg-white/60 transition">
+          <i class="ph-bold ph-file-text text-base"></i>
+          <span>3. Cotizador</span>
+        </button>
+      </div>
+
+      <!-- Botón para abrir/cerrar Asistente Pulso en móvil/tablet -->
+      <div class="flex items-center justify-between sm:justify-end gap-3">
+        <span id="global-sync-indicator" class="inline-flex items-center gap-1.5 text-xs text-neutral-600 bg-neutral-100 px-2.5 py-1.5 rounded-lg border border-neutral-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>Datos al día</span>
+        </span>
+
+        <button type="button" onclick="toggleAssistantMobile()"
+          class="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-50 text-brand-800 border border-brand-200 text-xs font-semibold hover:bg-brand-100 transition">
+          <i class="ph-fill ph-sparkle text-brand-700"></i>
+          <span>Asistente Pulso</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- NOTIFICACIÓN DE ESTADO GLOBAL (Toast con opción de Deshacer)          -->
+  <!-- ===================================================================== -->
+  <div id="toast-container" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:w-96 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- ===================================================================== -->
+  <!-- CONTENEDOR PRINCIPAL + PANEL ASISTENTE PULSO (HUMAN-AI)               -->
+  <!-- ===================================================================== -->
+  <div class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    
+    <!-- COLUMNA IZQUIERDA (8 cols en desktop): Vistas Activas -->
+    <main class="lg:col-span-8 space-y-6">
+
+      <!-- ================================================================= -->
+      <!-- PANTALLA 1: SEGUIMIENTOS Y OPORTUNIDADES                          -->
+      <!-- ================================================================= -->
+      <section id="view-seguimientos" class="view-section fade-in space-y-5" aria-labelledby="heading-seguimientos">
+        <div class="bg-white p-5 rounded-2xl border border-neutral-200 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <h1 id="heading-seguimientos" class="text-xl font-bold text-neutral-900">Seguimientos y Oportunidades</h1>
+              <p class="text-sm text-neutral-600">Elige un grupo de clientes con un toque y registra tus visitas en segundos.</p>
+            </div>
+            <span class="text-xs font-medium text-brand-800 bg-brand-50 border border-brand-200 px-3 py-1.5 rounded-lg self-start">
+              <span id="count-filtered-clients">4</span> clientes visibles
+            </span>
+          </div>
+
+          <!-- Filtros Visuales Directos tipo Píldora (Descubribilidad + Opción Múltiple) -->
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" role="group" aria-label="Filtrar clientes">
+            <button type="button" onclick="filterOpportunities('todos')" data-filter="todos"
+              class="filter-pill shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-brand-700 text-white border border-brand-700 transition">
+              <i class="ph-bold ph-squares-four"></i>
+              <span>Todos (4)</span>
+            </button>
+
+            <button type="button" onclick="filterOpportunities('hoy')" data-filter="hoy"
+              class="filter-pill shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white text-neutral-700 border border-neutral-300 hover:border-brand-600 hover:text-brand-700 transition">
+              <i class="ph-bold ph-clock"></i>
+              <span>Pendientes de hoy (2)</span>
+            </button>
+
+            <button type="button" onclick="filterOpportunities('inactivos')" data-filter="inactivos"
+              class="filter-pill shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white text-neutral-700 border border-neutral-300 hover:border-brand-600 hover:text-brand-700 transition">
+              <i class="ph-bold ph-calendar-x"></i>
+              <span>Sin compra +30 días (1)</span>
+            </button>
+
+            <button type="button" onclick="filterOpportunities('cruzada')" data-filter="cruzada"
+              class="filter-pill shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white text-neutral-700 border border-neutral-300 hover:border-brand-600 hover:text-brand-700 transition">
+              <i class="ph-bold ph-trend-up"></i>
+              <span>Venta cruzada (2)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Registro Rápido entre Visitas (Evita postergar notas y previene doble clic) -->
+        <div class="bg-white p-5 rounded-2xl border border-neutral-200 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base font-bold text-neutral-900 flex items-center gap-2">
+              <i class="ph-fill ph-lightning text-brand-700"></i>
+              <span>Registro rápido de contacto</span>
+            </h2>
+            <span id="quick-note-status" class="text-xs text-neutral-500">Listo para registrar</span>
+          </div>
+
+          <form id="quick-note-form" onsubmit="handleSaveQuickNote(event)" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="quick-client-select" class="block text-xs font-semibold text-neutral-700 mb-1">¿Con qué cliente hablaste?</label>
+                <select id="quick-client-select" class="w-full rounded-xl border border-neutral-300 bg-neutral-50 px-3 py-2.5 text-sm text-neutral-900 focus:border-brand-700 focus:bg-white focus:outline-none">
+                  <option value="Ferretería El Maestro">Ferretería El Maestro</option>
+                  <option value="Minimarket San José">Minimarket San José</option>
+                  <option value="Constructora Andina">Constructora Andina</option>
+                  <option value="Taller Mecánico Norte">Taller Mecánico Norte</option>
+                </select>
+              </div>
+
+              <!-- Opción múltiple rápida para tipo de gestión -->
+              <div>
+                <span class="block text-xs font-semibold text-neutral-700 mb-1">¿Qué gestión realizaste?</span>
+                <div class="grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="Tipo de gestión">
+                  <button type="button" onclick="selectActionType('Llamada realizada')" data-action="Llamada realizada"
+                    class="action-type-btn py-2 px-2 rounded-xl border border-brand-700 bg-brand-50 text-brand-800 text-xs font-semibold text-center transition">
+                    Llamada
+                  </button>
+                  <button type="button" onclick="selectActionType('Visita en local')" data-action="Visita en local"
+                    class="action-type-btn py-2 px-2 rounded-xl border border-neutral-300 bg-white text-neutral-700 text-xs font-medium text-center hover:border-brand-600 transition">
+                    Visita
+                  </button>
+                  <button type="button" onclick="selectActionType('Pidió cotización')" data-action="Pidió cotización"
+                    class="action-type-btn py-2 px-2 rounded-xl border border-neutral-300 bg-white text-neutral-700 text-xs font-medium text-center hover:border-brand-600 transition">
+                    Cotizar
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="text" id="quick-note-text" required
+                placeholder="Ej. Confirmó pedido de pintura para el jueves por la mañana..."
+                class="flex-1 rounded-xl border border-neutral-300 bg-neutral-50 px-3.5 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-500 focus:border-brand-700 focus:bg-white focus:outline-none" />
+              
+              <button type="submit" id="btn-save-note"
+                class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 disabled:bg-neutral-400 text-white text-sm font-semibold shadow-sm transition shrink-0">
+                <i class="ph-bold ph-check-circle"></i>
+                <span id="btn-save-note-label">Guardar seguimiento</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Lista de Tarjetas de Clientes -->
+        <div id="opportunities-list" class="space-y-3">
+          <!-- Renderizado dinámicamente por JS -->
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- PANTALLA 2: REGISTRO DE CLIENTES (Sin saturación + Autoguardado)  -->
+      <!-- ================================================================= -->
+      <section id="view-clientes" class="view-section hidden fade-in space-y-5" aria-labelledby="heading-clientes">
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-neutral-200 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-neutral-200 mb-5">
+            <div>
+              <h1 id="heading-clientes" class="text-xl font-bold text-neutral-900">Registro Rápido de Cliente</h1>
+              <p class="text-sm text-neutral-600">Solo 3 datos básicos para empezar. Puedes completar el resto más adelante.</p>
+            </div>
+            <!-- Indicador de autoguardado en tiempo real -->
+            <div id="autosave-badge" class="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-600 bg-neutral-100 px-3 py-1.5 rounded-lg border border-neutral-200 self-start">
+              <i class="ph-bold ph-cloud-check text-brand-700"></i>
+              <span id="autosave-text">Borrador listo</span>
+            </div>
+          </div>
+
+          <form id="client-form" onsubmit="handleSaveClient(event)" class="space-y-5">
+            <input type="hidden" id="editing-client-id" value="" />
+
+            <!-- Paso 1: 3 Datos Esenciales en Lenguaje Cotidiano -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="client-name" class="block text-sm font-semibold text-neutral-800 mb-1.5">
+                  1. Nombre del negocio o cliente <span class="text-brand-700">*</span>
+                </label>
+                <input type="text" id="client-name" required oninput="onClientFormInput()"
+                  placeholder="Ej. Ferretería Los Andes"
+                  class="w-full rounded-xl border border-neutral-300 bg-neutral-50 px-3.5 py-2.5 text-sm text-neutral-900 focus:border-brand-700 focus:bg-white focus:outline-none" />
+                
+                <!-- Alerta preventiva de duplicados -->
+                <div id="duplicate-warning" class="hidden mt-2 p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-900 flex items-start justify-between gap-2">
+                  <div class="flex items-start gap-2">
+                    <i class="ph-fill ph-warning-circle text-amber-600 text-base shrink-0 mt-0.5"></i>
+                    <div>
+                      <p class="font-semibold">Este cliente ya está registrado.</p>
+                      <p class="mt-0.5">Puedes actualizar sus datos actuales para no crear registros repetidos.</p>
+                    </div>
+                  </div>
+                  <button type="button" onclick="loadExistingClientForEdit()" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-amber-600 text-white font-semibold hover:bg-amber-700">
+                    Cargar ficha
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label for="client-phone" class="block text-sm font-semibold text-neutral-800 mb-1.5">
+                  2. Teléfono o WhatsApp <span class="text-brand-700">*</span>
+                </label>
+                <input type="tel" id="client-phone" required oninput="onClientFormInput()"
+                  placeholder="Ej. 987 654 321"
+                  class="w-full rounded-xl border border-neutral-300 bg-neutral-50 px-3.5 py-2.5 text-sm text-neutral-900 focus:border-brand-700 focus:bg-white focus:outline-none" />
+                <p id="phone-helper" class="mt-1 text-xs text-neutral-500">Para enviarle cotizaciones y avisos de entrega.</p>
+              </div>
+            </div>
+
+            <!-- Dato 3: Opción Múltiple Clara para Condición de Compra -->
+            <div>
+              <span class="block text-sm font-semibold text-neutral-800 mb-2">
+                3. Forma de pago habitual <span class="text-brand-700">*</span>
+              </span>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" role="radiogroup" aria-label="Forma de pago habitual">
+                <button type="button" onclick="selectPaymentTerm('Contado')" data-term="Contado"
+                  class="payment-term-btn flex items-center justify-between p-3 rounded-xl border-2 border-brand-700 bg-brand-50 text-brand-900 text-left transition">
+                  <div>
+                    <p class="text-sm font-bold">Pago al contado</p>
+                    <p class="text-xs text-brand-700">Contra entrega o transferencia</p>
+                  </div>
+                  <i class="ph-fill ph-check-circle text-brand-700 text-lg"></i>
+                </button>
+
+                <button type="button" onclick="selectPaymentTerm('Crédito 15 días')" data-term="Crédito 15 días"
+                  class="payment-term-btn flex items-center justify-between p-3 rounded-xl border border-neutral-300 bg-white text-neutral-800 hover:border-brand-600 text-left transition">
+                  <div>
+                    <p class="text-sm font-bold">Crédito 15 días</p>
+                    <p class="text-xs text-neutral-500">Línea estándar aprobada</p>
+                  </div>
+                  <i class="ph ph-circle text-neutral-400 text-lg"></i>
+                </button>
+
+                <button type="button" onclick="selectPaymentTerm('Crédito 30 días')" data-term="Crédito 30 días"
+                  class="payment-term-btn flex items-center justify-between p-3 rounded-xl border border-neutral-300 bg-white text-neutral-800 hover:border-brand-600 text-left transition">
+                  <div>
+                    <p class="text-sm font-bold">Crédito 30 días</p>
+                    <p class="text-xs text-neutral-500">Clientes frecuentes</p>
+                  </div>
+                  <i class="ph ph-circle text-neutral-400 text-lg"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Divulgación Progresiva: Sección Opcional Colapsable -->
+            <div class="border border-neutral-200 rounded-xl overflow-hidden bg-neutral-50">
+              <button type="button" onclick="toggleOptionalFields()" id="btn-toggle-optional" aria-expanded="false"
+                class="w-full flex items-center justify-between px-4 py-3 text-left text-sm font-semibold text-brand-800 hover:bg-brand-50/70 transition">
+                <span class="flex items-center gap-2">
+                  <i class="ph-bold ph-plus-circle"></i>
+                  <span>Agregar datos de facturación y dirección de entrega (Opcional)</span>
+                </span>
+                <i id="optional-chevron" class="ph-bold ph-caret-down transition-transform"></i>
+              </button>
+
+              <div id="optional-fields-panel" class="hidden px-4 pb-4 pt-2 border-t border-neutral-200 bg-white space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="client-tax-id" class="block text-xs font-semibold text-neutral-700 mb-1">RUC o Documento Fiscal</label>
+                    <input type="text" id="client-tax-id" oninput="onClientFormInput()" placeholder="Ej. 20548963214"
+                      class="w-full rounded-xl border border-neutral-300 bg-neutral-50 px-3 py-2 text-sm text-neutral-900 focus:border-brand-700 focus:bg-white focus:outline-none" />
+                  </div>
+                  <div>
+                    <label for="client-contact" class="block text-xs font-semibold text-neutral-700 mb-1">Persona encargada de compras</label>
+                    <input type="text" id="client-contact" oninput="onClientFormInput()" placeholder="Ej. Sr. Carlos Mendoza"
+                      class="w-full rounded-xl border border-neutral-300 bg-neutral-50 px-3 py-2 text-sm text-neutral-900 focus:border-brand-700 focus:bg-white focus:outline-none" />
+                  </div>
+                </div>
+                <div>
+                  <label for="client-address" class="block text-xs font-semibold text-neutral-700 mb-1">Dirección de entrega</label>
+                  <input type="text" id="client-address" oninput="onClientFormInput()" placeholder="Ej. Av. Industrial 450, Zona Norte"
+                    class="w-full rounded-xl border border-neutral-300 bg-neutral-50 px-3 py-2 text-sm text-neutral-900 focus:border-brand-700 focus:bg-white focus:outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Botones de Acción -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <button type="button" onclick="resetClientForm()"
+                class="px-4 py-2.5 rounded-xl border border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-100 text-sm font-medium transition">
+                Limpiar formulario
+              </button>
+
+              <button type="submit" id="btn-save-client"
+                class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-semibold shadow-sm transition">
+                <i class="ph-bold ph-floppy-disk"></i>
+                <span id="btn-save-client-label">Guardar cliente</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Lista de Clientes Registrados y Actualizados Recientemente -->
+        <div class="bg-white p-5 rounded-2xl border border-neutral-200 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-base font-bold text-neutral-900">Directorio actualizado recientemente</h2>
+            <span class="text-xs text-neutral-500">Clic en "Editar" para actualizar datos</span>
+          </div>
+          <div id="registered-clients-list" class="divide-y divide-neutral-200">
+            <!-- Renderizado dinámicamente por JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- PANTALLA 3: COTIZADOR Y CIERRE (Catálogo al día + Validaciones)   -->
+      <!-- ================================================================= -->
+      <section id="view-cotizador" class="view-section hidden fade-in space-y-5" aria-labelledby="heading-cotizador">
+        <!-- Encabezado y Selección de Cliente con Validación Automática -->
+        <div class="bg-white p-5 rounded-2xl border border-neutral-200 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h1 id="heading-cotizador" class="text-xl font-bold text-neutral-900">Cotizador y Cierre de Venta</h1>
+              <p class="text-sm text-neutral-600">Verifica disponibilidad real, condiciones del cliente y fechas de entrega antes de enviar.</p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-800 bg-brand-50 border border-brand-200 px-3 py-1.5 rounded-lg self-start">
+              <i class="ph-fill ph-arrows-clockwise text-brand-700"></i>
+              <span>Precios y stock actualizados hoy</span>
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-neutral-200">
+            <div>
+              <label for="quote-client-select" class="block text-xs font-semibold text-neutral-700 mb-1.5">Cliente para esta cotización</label>
+              <select id="quote-client-select" onchange="onQuoteClientChange()"
+                class="w-full rounded-xl border border-neutral-300 bg-neutral-50 px-3.5 py-2.5 text-sm font-medium text-neutral-900 focus:border-brand-700 focus:bg-white focus:outline-none">
+                <!-- Se llena con los clientes del sistema -->
+              </select>
+            </div>
+
+            <div>
+              <span class="block text-xs font-semibold text-neutral-700 mb-1.5">Condición de pago de esta venta</span>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="setQuotePaymentMode('Contado')" id="btn-quote-contado"
+                  class="py-2.5 px-3 rounded-xl border-2 border-brand-700 bg-brand-50 text-brand-900 text-xs sm:text-sm font-semibold transition">
+                  Pago al Contado
+                </button>
+                <button type="button" onclick="setQuotePaymentMode('Crédito')" id="btn-quote-credito"
+                  class="py-2.5 px-3 rounded-xl border border-neutral-300 bg-white text-neutral-700 text-xs sm:text-sm font-medium hover:border-brand-600 transition">
+                  Crédito Comercial
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Alerta de Prevención de Errores sobre Condición de Crédito / Cliente -->
+          <div id="quote-client-alert" class="hidden p-3.5 rounded-xl border text-xs sm:text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <!-- Dinámico según estado crediticio del cliente -->
+          </div>
+        </div>
+
+        <!-- Catálogo Sincronizado en Tiempo Real -->
+        <div class="bg-white p-5 rounded-2xl border border-neutral-200 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h2 class="text-base font-bold text-neutral-900">Catálogo disponible</h2>
+            <div class="relative w-full sm:w-72">
+              <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500"></i>
+              <input type="text" id="catalog-search" oninput="renderCatalog()" placeholder="Buscar producto o código..."
+                class="w-full rounded-xl border border-neutral-300 bg-neutral-50 pl-9 pr-3 py-2 text-sm text-neutral-900 focus:border-brand-700 focus:bg-white focus:outline-none" />
+            </div>
+          </div>
+
+          <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Productos renderizados por JS -->
+          </div>
+        </div>
+
+        <!-- Resumen Detallado de Condiciones de Cierre -->
+        <div class="bg-white p-5 rounded-2xl border border-neutral-200 shadow-sm space-y-4">
+          <h2 class="text-base font-bold text-neutral-900 border-b border-neutral-200 pb-3">Detalle de propuesta y condiciones de cierre</h2>
+
+          <div id="quote-items-list" class="space-y-2.5">
+            <!-- Ítems agregados a la cotización -->
+          </div>
+
+          <!-- Alertas de stock excedido en tiempo real -->
+          <div id="quote-stock-warning" class="hidden p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-900 text-xs sm:text-sm flex items-start justify-between gap-3">
+            <div class="flex items-start gap-2">
+              <i class="ph-fill ph-warning text-red-600 text-lg shrink-0 mt-0.5"></i>
+              <div>
+                <p class="font-bold" id="stock-warning-title">Cantidad supera el inventario inmediato</p>
+                <p id="stock-warning-desc" class="mt-0.5">Ajusta las unidades al stock disponible para garantizar entrega sin retrasos.</p>
+              </div>
+            </div>
+            <button type="button" onclick="fixStockQuantities()" class="shrink-0 px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700">
+              Ajustar al máximo
+            </button>
+          </div>
+
+          <!-- Condiciones Operativas Claras (Fecha entrega, logística, validez) -->
+          <div class="bg-neutral-50 p-4 rounded-xl border border-neutral-200 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div class="bg-white p-3 rounded-lg border border-neutral-200">
+              <span class="text-neutral-500 block">Entrega estimada</span>
+              <strong id="delivery-estimate" class="text-neutral-900 text-sm font-bold mt-0.5 block">Mañana, 10:00 - 13:00</strong>
+              <span id="delivery-note" class="text-brand-700 block mt-0.5">Stock listo en almacén central</span>
+            </div>
+
+            <div class="bg-white p-3 rounded-lg border border-neutral-200">
+              <span class="text-neutral-500 block">Costo de despacho</span>
+              <strong id="shipping-cost-label" class="text-neutral-900 text-sm font-bold mt-0.5 block">Sin costo (Envío incluido)</strong>
+              <span class="text-neutral-500 block mt-0.5">Aplica en pedidos mayores a S/ 300</span>
+            </div>
+
+            <div class="bg-white p-3 rounded-lg border border-neutral-200">
+              <span class="text-neutral-500 block">Validez de precios</span>
+              <strong class="text-neutral-900 text-sm font-bold mt-0.5 block">Válido por 5 días hábiles</strong>
+              <span class="text-neutral-500 block mt-0.5">Sujeto a reserva de stock</span>
+            </div>
+          </div>
+
+          <!-- Totales y Acciones de Cierre -->
+          <div class="pt-3 border-t border-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs text-neutral-500 block">Total neto (incluye impuestos)</span>
+              <span id="quote-total-amount" class="text-2xl font-bold text-brand-800">S/ 0.00</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button type="button" onclick="saveQuoteDraft()"
+                class="px-4 py-2.5 rounded-xl border border-neutral-300 bg-white hover:bg-neutral-100 text-neutral-800 text-sm font-semibold transition">
+                Guardar borrador
+              </button>
+
+              <button type="button" onclick="openQuotePreviewModal()" id="btn-generate-quote"
+                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 disabled:bg-neutral-400 text-white text-sm font-semibold shadow-sm transition">
+                <i class="ph-bold ph-paper-plane-tilt"></i>
+                <span>Generar y revisar cotización</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- COLUMNA DERECHA (4 cols): ASISTENTE PULSO (HUMAN-AI CONTEXTUAL)       -->
+    <!-- ===================================================================== -->
+    <aside id="assistant-drawer"
+      class="fixed inset-0 z-50 bg-neutral-900/40 backdrop-blur-xs hidden lg:block lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:backdrop-blur-none lg:col-span-4">
+      
+      <div class="bg-white h-full sm:h-auto sm:max-w-md sm:mx-auto sm:my-8 lg:my-0 lg:max-w-none rounded-none sm:rounded-2xl border border-brand-200 shadow-lg lg:shadow-sm overflow-hidden flex flex-col lg:sticky lg:top-32">
+        <!-- Cabecera Azul 30% -->
+        <div class="bg-brand-800 text-white px-4 py-3.5 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center">
+              <i class="ph-fill ph-sparkle text-lg text-white"></i>
+            </div>
+            <div>
+              <h2 class="text-sm font-bold leading-tight">Asistente Pulso</h2>
+              <p class="text-xs text-brand-200">Sugerencias, guías y resúmenes</p>
+            </div>
+          </div>
+          <button type="button" onclick="toggleAssistantMobile()" class="lg:hidden p-1.5 rounded-lg hover:bg-brand-700 text-white" aria-label="Cerrar asistente">
+            <i class="ph-bold ph-x text-lg"></i>
+          </button>
+        </div>
+
+        <!-- Contenido Dinámico Contextual según la Pantalla Activa -->
+        <div id="assistant-content" class="p-4 space-y-4 overflow-y-auto max-h-[80vh] lg:max-h-none">
+          <!-- Renderizado dinámicamente según la vista -->
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL DE VISTA PREVIA DE COTIZACIÓN LISTA PARA ENVIAR                 -->
+  <!-- ===================================================================== -->
+  <div id="quote-modal" class="fixed inset-0 z-50 bg-neutral-900/50 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-quote-title">
+    <div class="bg-white rounded-2xl border border-neutral-200 max-w-lg w-full shadow-xl overflow-hidden fade-in">
+      <div class="bg-brand-800 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 id="modal-quote-title" class="text-base font-bold">Propuesta Comercial #COT-2026-084</h3>
+          <p class="text-xs text-brand-200">Lista para compartir por WhatsApp o correo</p>
+        </div>
+        <button type="button" onclick="closeQuotePreviewModal()" class="p-1 rounded-lg hover:bg-brand-700 text-white" aria-label="Cerrar ventana">
+          <i class="ph-bold ph-x text-lg"></i>
+        </button>
+      </div>
+
+      <div id="quote-modal-body" class="p-5 space-y-4 text-sm max-h-[70vh] overflow-y-auto">
+        <!-- Detalle limpio generado dinámicamente -->
+      </div>
+
+      <div class="bg-neutral-50 px-5 py-3.5 border-t border-neutral-200 flex flex-wrap items-center justify-end gap-2.5">
+        <button type="button" onclick="copyQuoteToClipboard()"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-neutral-300 bg-white hover:bg-neutral-100 text-neutral-800 text-xs sm:text-sm font-semibold transition">
+          <i class="ph-bold ph-copy"></i>
+          <span>Copiar resumen</span>
+        </button>
+        <button type="button" onclick="confirmAndSendQuote()"
+          class="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+          <i class="ph-bold ph-check-circle"></i>
+          <span>Confirmar envío</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA INTERACTIVA DE LA APLICACIÓN (JAVASCRIPT)                      -->
+  <!-- ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. DATOS DE NEGOCIO REALES (Distribuidora Comercial de Suministros)
+    // -----------------------------------------------------------------------
+    const state = {
+      activeTab: 'seguimientos',
+      activeFilter: 'todos',
+      selectedActionType: 'Llamada realizada',
+      selectedPaymentTerm: 'Contado',
+      quotePaymentMode: 'Contado',
+      lastUndoAction: null,
+      clients: [
+        {
+          id: 'cli-1',
+          name: 'Ferretería El Maestro',
+          phone: '987 412 305',
+          paymentTerm: 'Crédito 15 días',
+          creditStatus: 'ok', // ok | restricted
+          creditLimit: 4500,
+          creditUsed: 1200,
+          taxId: '20514896321',
+          contact: 'Sr. Jorge Huamán',
+          address: 'Av. Los Próceres 1120',
+          lastOrderDays: 4,
+          lastOrderSummary: 'Pintura Látex y brochas (S/ 1,420)',
+          marginLevel: 'Alto (28%)',
+          tags: ['hoy', 'cruzada'],
+          nextStep: 'Confirmar reposición de selladores acrílicos hoy',
+          updatedAt: 'Hoy, 08:15'
+        },
+        {
+          id: 'cli-2',
+          name: 'Minimarket San José',
+          phone: '945 881 209',
+          paymentTerm: 'Contado',
+          creditStatus: 'restricted',
+          creditReason: 'Cliente configurado solo para pago al contado (sin línea de crédito activa).',
+          creditLimit: 0,
+          creditUsed: 0,
+          taxId: '10425896314',
+          contact: 'Sra. Elena Quispe',
+          address: 'Jr. Unión 340',
+          lastOrderDays: 36,
+          lastOrderSummary: 'Cintas de embalaje y bolsas (S/ 480)',
+          marginLevel: 'Medio (21%)',
+          tags: ['inactivos'],
+          nextStep: 'Ofrecer paquete de reactivación con 5% de descuento',
+          updatedAt: 'Ayer'
+        },
+        {
+          id: 'cli-3',
+          name: 'Constructora Andina',
+          phone: '991 204 778',
+          paymentTerm: 'Crédito 30 días',
+          creditStatus: 'restricted',
+          creditReason: 'Línea de crédito pausada temporalmente por factura vencida hace 6 días (S/ 2,150).',
+          creditLimit: 10000,
+          creditUsed: 10000,
+          taxId: '20601478523',
+          contact: 'Ing. Ricardo Paredes',
+          address: 'Parque Industrial Mz. B Lt. 4',
+          lastOrderDays: 9,
+          lastOrderSummary: 'Cemento Portland y varillas (S/ 4,890)',
+          marginLevel: 'Alto (26%)',
+          tags: ['hoy', 'cruzada'],
+          nextStep: 'Enviar cotización de taladros y discos de corte',
+          updatedAt: 'Hace 2 días'
+        },
+        {
+          id: 'cli-4',
+          name: 'Taller Mecánico Norte',
+          phone: '962 330 118',
+          paymentTerm: 'Crédito 15 días',
+          creditStatus: 'ok',
+          creditLimit: 3000,
+          creditUsed: 600,
+          taxId: '20558741236',
+          contact: 'Sr. Luis Cárdenas',
+          address: 'Av. Túpac Amaru 2890',
+          lastOrderDays: 14,
+          lastOrderSummary: 'Tornillos galvanizados y lubricantes (S/ 620)',
+          marginLevel: 'Medio (22%)',
+          tags: [],
+          nextStep: 'Seguimiento mensual de rutina',
+          updatedAt: 'Hace 4 días'
+        }
+      ],
+      catalog: [
+        {
+          id: 'prod-1',
+          code: 'FER-104',
+          name: 'Pintura Látex Blanco 20L',
+          category: 'Acabados',
+          price: 185.00,
+          stock: 18,
+          unit: 'balde'
+        },
+        {
+          id: 'prod-2',
+          code: 'FER-209',
+          name: 'Caja de Tornillos Galvanizados 2" (500 und)',
+          category: 'Fijación',
+          price: 42.00,
+          stock: 6,
+          unit: 'caja'
+        },
+        {
+          id: 'prod-3',
+          code: 'CON-015',
+          name: 'Cemento Portland Tipo I (42.5 kg)',
+          category: 'Construcción',
+          price: 29.50,
+          stock: 85,
+          unit: 'bolsa'
+        },
+        {
+          id: 'prod-4',
+          code: 'HER-312',
+          name: 'Taladro Percutor Industrial 850W',
+          category: 'Herramientas',
+          price: 340.00,
+          stock: 3,
+          unit: 'equipo'
+        }
+      ],
+      quoteItems: [
+        { productId: 'prod-1', qty: 2 },
+        { productId: 'prod-2', qty: 3 }
+      ]
+    };
+
+    // -----------------------------------------------------------------------
+    // 2. ACCESIBILIDAD: TAMAÑO DE LETRA Y ALTO CONTRASTE
+    // -----------------------------------------------------------------------
+    function setFontSize(size) {
+      const htmlEl = document.documentElement;
+      htmlEl.classList.remove('font-lg', 'font-xl');
+      if (size === 'lg') htmlEl.classList.add('font-lg');
+      if (size === 'xl') htmlEl.classList.add('font-xl');
+
+      ['base', 'lg', 'xl'].forEach(key => {
+        const btn = document.getElementById(`btn-font-${key}`);
+        if (key === size) {
+          btn.className = 'px-2 py-1 rounded-md text-xs sm:text-sm font-bold bg-white text-brand-900 transition';
+        } else {
+          btn.className = 'px-2 py-1 rounded-md text-xs sm:text-sm font-medium text-white hover:bg-brand-700 transition';
+        }
+      });
+    }
+
+    function toggleHighContrast() {
+      const isHC = document.body.classList.toggle('high-contrast');
+      const btn = document.getElementById('btn-contrast');
+      btn.setAttribute('aria-pressed', isHC ? 'true' : 'false');
+      if (isHC) {
+        btn.classList.add('bg-white', 'text-brand-900');
+        btn.classList.remove('bg-brand-900/70', 'text-white');
+      } else {
+        btn.classList.remove('bg-white', 'text-brand-900');
+        btn.classList.add('bg-brand-900/70', 'text-white');
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. NAVEGACIÓN ENFOCADA ENTRE LAS 3 PANTALLAS
+    // -----------------------------------------------------------------------
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+
+      // Ocultar todas las vistas y mostrar la activa
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`view-${tabName}`).classList.remove('hidden');
+
+      // Actualizar estilo de pestañas (30% Azul activo / Gris neutro inactivo)
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.className = 'nav-tab flex items-center justify-center sm:justify-start gap-2 px-3 sm:px-4 py-2.5 rounded-lg text-xs sm:text-sm font-medium text-neutral-600 hover:text-neutral-900 hover:bg-white/60 transition';
+      });
+      const activeBtn = document.getElementById(`nav-${tabName}`);
+      activeBtn.className = 'nav-tab flex items-center justify-center sm:justify-start gap-2 px-3 sm:px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-brand-700 text-white shadow-sm transition';
+
+      // Actualizar el Asistente Pulso contextualmente
+      renderAssistant();
+
+      if (tabName === 'cotizador') {
+        populateQuoteClientSelect();
+        onQuoteClientChange();
+        renderCatalog();
+        renderQuoteSummary();
+      }
+    }
+
+    function toggleAssistantMobile() {
+      const drawer = document.getElementById('assistant-drawer');
+      drawer.classList.toggle('hidden');
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. PANTALLA 1: SEGUIMIENTOS Y OPORTUNIDADES
+    // -----------------------------------------------------------------------
+    function filterOpportunities(filterKey) {
+      state.activeFilter = filterKey;
+
+      document.querySelectorAll('.filter-pill').forEach(pill => {
+        if (pill.dataset.filter === filterKey) {
+          pill.className = 'filter-pill shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-brand-700 text-white border border-brand-700 transition';
+        } else {
+          pill.className = 'filter-pill shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white text-neutral-700 border border-neutral-300 hover:border-brand-600 hover:text-brand-700 transition';
+        }
+      });
+
+      renderOpportunities();
+    }
+
+    function renderOpportunities() {
+      const container = document.getElementById('opportunities-list');
+      const filtered = state.clients.filter(c => {
+        if (state.activeFilter === 'todos') return true;
+        return c.tags.includes(state.activeFilter);
+      });
+
+      document.getElementById('count-filtered-clients').textContent = filtered.length;
+
+      container.innerHTML = filtered.map(client => {
+        const badgeHtml = client.tags.includes('inactivos')
+          ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">Sin compra hace ${client.lastOrderDays} días</span>`
+          : client.tags.includes('hoy')
+          ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-brand-50 text-brand-800 border border-brand-200">Pendiente hoy</span>`
+          : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-neutral-100 text-neutral-600 border border-neutral-200">Al día</span>`;
+
+        return `
+          <article class="bg-white p-4 sm:p-5 rounded-2xl border border-neutral-200 shadow-sm hover:border-brand-300 transition">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-base font-bold text-neutral-900">${client.name}</h3>
+                  ${badgeHtml}
+                </div>
+                <p class="text-xs text-neutral-500 mt-1">Contacto: ${client.contact} • Tel: ${client.phone} • Pago: <strong class="text-neutral-700">${client.paymentTerm}</strong></p>
+              </div>
+              <span class="text-xs font-medium text-neutral-600 bg-neutral-100 px-2.5 py-1 rounded-lg self-start">
+                Margen: ${client.marginLevel}
+              </span>
+            </div>
+
+            <div class="mt-3 pt-3 border-t border-neutral-100 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              <div class="bg-neutral-50 p-2.5 rounded-xl border border-neutral-200/80">
+                <span class="text-neutral-500 block">Última compra (hace ${client.lastOrderDays} días)</span>
+                <strong class="text-neutral-800 font-semibold">${client.lastOrderSummary}</strong>
+              </div>
+              <div class="bg-brand-50/60 p-2.5 rounded-xl border border-brand-100">
+                <span class="text-brand-700 font-medium block">Siguiente paso sugerido</span>
+                <strong class="text-neutral-900 font-semibold">${client.nextStep}</strong>
+              </div>
+            </div>
+
+            <div class="mt-3.5 flex flex-wrap items-center justify-end gap-2">
+              <button type="button" onclick="prepareQuickNoteFor('${client.name}')"
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-neutral-300 bg-white hover:bg-neutral-50 text-neutral-700 text-xs font-semibold transition">
+                <i class="ph-bold ph-note-pencil"></i>
+                <span>Anotar gestión</span>
+              </button>
+              <button type="button" onclick="goToQuoteForClient('${client.id}')"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-semibold transition">
+                <i class="ph-bold ph-file-plus"></i>
+                <span>Crear cotización</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function selectActionType(action) {
+      state.selectedActionType = action;
+      document.querySelectorAll('.action-type-btn').forEach(btn => {
+        if (btn.dataset.action === action) {
+          btn.className = 'action-type-btn py-2 px-2 rounded-xl border border-brand-700 bg-brand-50 text-brand-800 text-xs font-semibold text-center transition';
+        } else {
+          btn.className = 'action-type-btn py-2 px-2 rounded-xl border border-neutral-300 bg-white text-neutral-700 text-xs font-medium text-center hover:border-brand-600 transition';
+        }
+      });
+    }
+
+    function prepareQuickNoteFor(clientName) {
+      const select = document.getElementById('quick-client-select');
+      select.value = clientName;
+      const input = document.getElementById('quick-note-text');
+      input.focus();
+      input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    // Prevención de doble clic y confirmación inequívoca al guardar
+    function handleSaveQuickNote(event) {
+      event.preventDefault();
+      const btn = document.getElementById('btn-save-note');
+      const label = document.getElementById('btn-save-note-label');
+      const statusEl = document.getElementById('quick-note-status');
+      const clientName = document.getElementById('quick-client-select').value;
+      const noteText = document.getElementById('quick-note-text').value.trim();
+
+      if (!noteText || btn.disabled) return;
+
+      // 1. Estado inmediato de procesamiento (evita clics repetidos)
+      btn.disabled = true;
+      label.textContent = 'Guardando...';
+      statusEl.textContent = 'Sincronizando con el sistema...';
+
+      setTimeout(() => {
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+
+        // Actualizar el cliente en memoria
+        const client = state.clients.find(c => c.name === clientName);
+        const previousStep = client ? client.nextStep : '';
+        if (client) {
+          client.nextStep = `${state.selectedActionType}: ${noteText}`;
+          client.updatedAt = `Hoy, ${timeStr}`;
+        }
+
+        // 2. Restaurar botón y mostrar confirmación inequívoca
+        btn.disabled = false;
+        label.textContent = 'Guardar seguimiento';
+        document.getElementById('quick-note-text').value = '';
+        statusEl.innerHTML = `<span class="text-emerald-700 font-semibold">✓ Guardado a las ${timeStr}</span>`;
+
+        renderOpportunities();
+        renderAssistant();
+
+        // 3. Notificación con opción de Deshacer (Autonomía del usuario)
+        showToast(
+          `Seguimiento guardado para ${clientName} (${timeStr})`,
+          () => {
+            if (client) {
+              client.nextStep = previousStep;
+              renderOpportunities();
+              statusEl.textContent = 'Acción deshecha';
+            }
+          }
+        );
+      }, 450);
+    }
+
+    function goToQuoteForClient(clientId) {
+      switchTab('cotizador');
+      const select = document.getElementById('quote-client-select');
+      select.value = clientId;
+      onQuoteClientChange();
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. PANTALLA 2: REGISTRO DE CLIENTES (Sin saturación + Autoguardado)
+    // -----------------------------------------------------------------------
+    let autosaveTimer = null;
+    let detectedDuplicateClient = null;
+
+    function onClientFormInput() {
+      const badgeText = document.getElementById('autosave-text');
+      badgeText.textContent = 'Guardando borrador...';
+
+      clearTimeout(autosaveTimer);
+      autosaveTimer = setTimeout(() => {
+        const now = new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+        badgeText.textContent = `Borrador guardado (${now})`;
+      }, 400);
+
+      // Validación preventiva de cliente duplicado
+      const nameVal = document.getElementById('client-name').value.trim().toLowerCase();
+      const editingId = document.getElementById('editing-client-id').value;
+      const dupBox = document.getElementById('duplicate-warning');
+
+      if (nameVal.length >= 4 && !editingId) {
+        const match = state.clients.find(c => c.name.toLowerCase().includes(nameVal));
+        if (match) {
+          detectedDuplicateClient = match;
+          dupBox.classList.remove('hidden');
+        } else {
+          detectedDuplicateClient = null;
+          dupBox.classList.add('hidden');
+        }
+      } else {
+        dupBox.classList.add('hidden');
+      }
+    }
+
+    function loadExistingClientForEdit() {
+      if (!detectedDuplicateClient) return;
+      editClient(detectedDuplicateClient.id);
+      document.getElementById('duplicate-warning').classList.add('hidden');
+    }
+
+    function selectPaymentTerm(term) {
+      state.selectedPaymentTerm = term;
+      document.querySelectorAll('.payment-term-btn').forEach(btn => {
+        const icon = btn.querySelector('i');
+        if (btn.dataset.term === term) {
+          btn.className = 'payment-term-btn flex items-center justify-between p-3 rounded-xl border-2 border-brand-700 bg-brand-50 text-brand-900 text-left transition';
+          icon.className = 'ph-fill ph-check-circle text-brand-700 text-lg';
+        } else {
+          btn.className = 'payment-term-btn flex items-center justify-between p-3 rounded-xl border border-neutral-300 bg-white text-neutral-800 hover:border-brand-600 text-left transition';
+          icon.className = 'ph ph-circle text-neutral-400 text-lg';
+        }
+      });
+      onClientFormInput();
+    }
+
+    function toggleOptionalFields() {
+      const panel = document.getElementById('optional-fields-panel');
+      const btn = document.getElementById('btn-toggle-optional');
+      const chevron = document.getElementById('optional-chevron');
+      const isHidden = panel.classList.toggle('hidden');
+      btn.setAttribute('aria-expanded', !isHidden);
+      chevron.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
+    }
+
+    function handleSaveClient(event) {
+      event.preventDefault();
+      const name = document.getElementById('client-name').value.trim();
+      const phone = document.getElementById('client-phone').value.trim();
+      const taxId = document.getElementById('client-tax-id').value.trim() || 'Por completar';
+      const contact = document.getElementById('client-contact').value.trim() || 'Encargado principal';
+      const address = document.getElementById('client-address').value.trim() || 'Dirección pendiente';
+      const editingId = document.getElementById('editing-client-id').value;
+
+      if (!name || !phone) return;
+
+      const nowStr = new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+
+      if (editingId) {
+        const existing = state.clients.find(c => c.id === editingId);
+        if (existing) {
+          existing.name = name;
+          existing.phone = phone;
+          existing.paymentTerm = state.selectedPaymentTerm;
+          existing.creditStatus = state.selectedPaymentTerm === 'Contado' ? 'restricted' : 'ok';
+          existing.creditReason = state.selectedPaymentTerm === 'Contado'
+            ? 'Cliente configurado para pago al contado.'
+            : '';
+          existing.taxId = taxId;
+          existing.contact = contact;
+          existing.address = address;
+          existing.updatedAt = `Actualizado hoy, ${nowStr}`;
+        }
+        showToast(`Ficha de "${name}" actualizada correctamente (${nowStr})`);
+      } else {
+        const newClient = {
+          id: 'cli-' + Date.now(),
+          name,
+          phone,
+          paymentTerm: state.selectedPaymentTerm,
+          creditStatus: state.selectedPaymentTerm === 'Contado' ? 'restricted' : 'ok',
+          creditReason: state.selectedPaymentTerm === 'Contado'
+            ? 'Cliente configurado para pago al contado.'
+            : '',
+          creditLimit: state.selectedPaymentTerm === 'Contado' ? 0 : 3500,
+          creditUsed: 0,
+          taxId,
+          contact,
+          address,
+          lastOrderDays: 0,
+          lastOrderSummary: 'Cliente nuevo sin pedidos aún',
+          marginLevel: 'Estándar (24%)',
+          tags: ['hoy'],
+          nextStep: 'Enviar catálogo de bienvenida y primera cotización',
+          updatedAt: `Registrado hoy, ${nowStr}`
+        };
+        state.clients.unshift(newClient);
+        showToast(`Cliente "${name}" registrado y listo para cotizar`);
+      }
+
+      resetClientForm();
+      renderRegisteredClients();
+      renderOpportunities();
+      updateQuickClientDropdown();
+    }
+
+    function editClient(clientId) {
+      const client = state.clients.find(c => c.id === clientId);
+      if (!client) return;
+
+      document.getElementById('editing-client-id').value = client.id;
+      document.getElementById('client-name').value = client.name;
+      document.getElementById('client-phone').value = client.phone;
+      document.getElementById('client-tax-id').value = client.taxId === 'Por completar' ? '' : client.taxId;
+      document.getElementById('client-contact').value = client.contact === 'Encargado principal' ? '' : client.contact;
+      document.getElementById('client-address').value = client.address === 'Dirección pendiente' ? '' : client.address;
+      selectPaymentTerm(client.paymentTerm);
+
+      document.getElementById('btn-save-client-label').textContent = 'Actualizar datos del cliente';
+      document.getElementById('autosave-text').textContent = `Editando: ${client.name}`;
+      document.getElementById('client-name').focus();
+    }
+
+    function resetClientForm() {
+      document.getElementById('client-form').reset();
+      document.getElementById('editing-client-id').value = '';
+      document.getElementById('btn-save-client-label').textContent = 'Guardar cliente';
+      document.getElementById('autosave-text').textContent = 'Borrador listo';
+      document.getElementById('duplicate-warning').classList.add('hidden');
+      selectPaymentTerm('Contado');
+    }
+
+    function renderRegisteredClients() {
+      const list = document.getElementById('registered-clients-list');
+      list.innerHTML = state.clients.map(c => `
+        <div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <p class="text-sm font-bold text-neutral-900">${c.name}</p>
+              <span class="text-xs px-2 py-0.5 rounded-md bg-brand-50 text-brand-800 border border-brand-100 font-medium">${c.paymentTerm}</span>
+            </div>
+            <p class="text-xs text-neutral-500 mt-0.5">Tel: ${c.phone} • ${c.address} • <span class="text-emerald-700 font-medium">${c.updatedAt}</span></p>
+          </div>
+          <button type="button" onclick="editClient('${c.id}')"
+            class="self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-300 bg-white hover:bg-neutral-50 text-xs font-semibold text-neutral-700 transition">
+            <i class="ph-bold ph-pencil-simple"></i>
+            <span>Editar</span>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function updateQuickClientDropdown() {
+      const sel = document.getElementById('quick-client-select');
+      sel.innerHTML = state.clients.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. PANTALLA 3: COTIZADOR Y CIERRE (Validación de Stock y Crédito)
+    // -----------------------------------------------------------------------
+    function populateQuoteClientSelect() {
+      const sel = document.getElementById('quote-client-select');
+      const currentVal = sel.value;
+      sel.innerHTML = state.clients.map(c => `<option value="${c.id}">${c.name} (${c.paymentTerm})</option>`).join('');
+      if (currentVal && state.clients.some(c => c.id === currentVal)) {
+        sel.value = currentVal;
+      }
+    }
+
+    function onQuoteClientChange() {
+      const clientId = document.getElementById('quote-client-select').value;
+      const client = state.clients.find(c => c.id === clientId);
+      if (!client) return;
+
+      // Si el cliente tiene crédito disponible, sugerirlo; si está restringido, advertir
+      if (client.creditStatus === 'ok') {
+        setQuotePaymentMode('Crédito');
+      } else {
+        setQuotePaymentMode('Contado');
+      }
+      evaluateQuoteConditions();
+      renderAssistant();
+    }
+
+    function setQuotePaymentMode(mode) {
+      state.quotePaymentMode = mode;
+      const btnContado = document.getElementById('btn-quote-contado');
+      const btnCredito = document.getElementById('btn-quote-credito');
+
+      if (mode === 'Contado') {
+        btnContado.className = 'py-2.5 px-3 rounded-xl border-2 border-brand-700 bg-brand-50 text-brand-900 text-xs sm:text-sm font-semibold transition';
+        btnCredito.className = 'py-2.5 px-3 rounded-xl border border-neutral-300 bg-white text-neutral-700 text-xs sm:text-sm font-medium hover:border-brand-600 transition';
+      } else {
+        btnCredito.className = 'py-2.5 px-3 rounded-xl border-2 border-brand-700 bg-brand-50 text-brand-900 text-xs sm:text-sm font-semibold transition';
+        btnContado.className = 'py-2.5 px-3 rounded-xl border border-neutral-300 bg-white text-neutral-700 text-xs sm:text-sm font-medium hover:border-brand-600 transition';
+      }
+      evaluateQuoteConditions();
+    }
+
+    function evaluateQuoteConditions() {
+      const clientId = document.getElementById('quote-client-select').value;
+      const client = state.clients.find(c => c.id === clientId);
+      const alertBox = document.getElementById('quote-client-alert');
+      if (!client) return;
+
+      if (state.quotePaymentMode === 'Crédito' && client.creditStatus === 'restricted') {
+        alertBox.className = 'p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs sm:text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        alertBox.innerHTML = `
+          <div class="flex items-start gap-2.5">
+            <i class="ph-fill ph-warning-circle text-amber-600 text-lg shrink-0 mt-0.5"></i>
+            <div>
+              <p class="font-bold">Condición de crédito restringida para este cliente</p>
+              <p class="mt-0.5 text-amber-900">${client.creditReason}</p>
+            </div>
+          </div>
+          <button type="button" onclick="setQuotePaymentMode('Contado')"
+            class="shrink-0 px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition">
+            Cambiar a Pago al Contado
+          </button>
+        `;
+        alertBox.classList.remove('hidden');
+      } else if (client.creditStatus === 'ok') {
+        const available = client.creditLimit - client.creditUsed;
+        alertBox.className = 'p-3 rounded-xl bg-brand-50/70 border border-brand-200 text-brand-900 text-xs flex items-center justify-between gap-2';
+        alertBox.innerHTML = `
+          <span class="flex items-center gap-2">
+            <i class="ph-fill ph-shield-check text-brand-700 text-base"></i>
+            <span>Línea de crédito activa: <strong>S/ ${available.toLocaleString('es-PE')} disponibles</strong> (${client.paymentTerm}).</span>
+          </span>
+        `;
+        alertBox.classList.remove('hidden');
+      } else {
+        alertBox.classList.add('hidden');
+      }
+    }
+
+    function renderCatalog() {
+      const query = document.getElementById('catalog-search').value.trim().toLowerCase();
+      const grid = document.getElementById('catalog-grid');
+
+      const filtered = state.catalog.filter(p =>
+        p.name.toLowerCase().includes(query) || p.code.toLowerCase().includes(query)
+      );
+
+      grid.innerHTML = filtered.map(prod => {
+        const stockBadge = prod.stock <= 5
+          ? `<span class="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">Quedan ${prod.stock} ${prod.unit}s</span>`
+          : `<span class="text-xs font-medium text-neutral-600 bg-neutral-100 px-2 py-0.5 rounded-md">Stock: ${prod.stock} ${prod.unit}s</span>`;
+
+        return `
+          <div class="p-3.5 rounded-xl border border-neutral-200 bg-neutral-50/60 hover:bg-white hover:border-brand-300 transition flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-brand-700">${prod.code} • ${prod.category}</span>
+                ${stockBadge}
+              </div>
+              <h3 class="text-sm font-bold text-neutral-900 mt-1">${prod.name}</h3>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-neutral-200/70">
+              <span class="text-base font-bold text-neutral-900">S/ ${prod.price.toFixed(2)} <span class="text-xs font-normal text-neutral-500">/ ${prod.unit}</span></span>
+              <button type="button" onclick="addProductToQuote('${prod.id}')"
+                class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-xs font-semibold transition">
+                <i class="ph-bold ph-plus"></i>
+                <span>Agregar</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addProductToQuote(productId) {
+      const existing = state.quoteItems.find(i => i.productId === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        state.quoteItems.push({ productId, qty: 1 });
+      }
+      renderQuoteSummary();
+    }
+
+    function updateQuoteQty(productId, delta) {
+      const index = state.quoteItems.findIndex(i => i.productId === productId);
+      if (index === -1) return;
+
+      const newQty = state.quoteItems[index].qty + delta;
+      if (newQty <= 0) {
+        state.quoteItems.splice(index, 1);
+      } else {
+        state.quoteItems[index].qty = newQty;
+      }
+      renderQuoteSummary();
+    }
+
+    function fixStockQuantities() {
+      state.quoteItems.forEach(item => {
+        const prod = state.catalog.find(p => p.id === item.productId);
+        if (prod && item.qty > prod.stock) {
+          item.qty = prod.stock;
+        }
+      });
+      renderQuoteSummary();
+      showToast('Cantidades ajustadas al stock inmediato disponible');
+    }
+
+    function renderQuoteSummary() {
+      const container = document.getElementById('quote-items-list');
+      const stockWarning = document.getElementById('quote-stock-warning');
+      const btnGenerate = document.getElementById('btn-generate-quote');
+
+      if (state.quoteItems.length === 0) {
+        container.innerHTML = `<p class="text-sm text-neutral-500 py-4 text-center bg-neutral-50 rounded-xl border border-dashed border-neutral-300">Aún no has agregado productos. Selecciona artículos del catálogo superior.</p>`;
+        document.getElementById('quote-total-amount').textContent = 'S/ 0.00';
+        stockWarning.classList.add('hidden');
+        btnGenerate.disabled = true;
+        return;
+      }
+
+      btnGenerate.disabled = false;
+      let total = 0;
+      let hasStockIssue = false;
+      let issueProductName = '';
+
+      container.innerHTML = state.quoteItems.map(item => {
+        const prod = state.catalog.find(p => p.id === item.productId);
+        if (!prod) return '';
+        const subtotal = prod.price * item.qty;
+        total += subtotal;
+
+        const exceeds = item.qty > prod.stock;
+        if (exceeds) {
+          hasStockIssue = true;
+          issueProductName = `${prod.name} (pides ${item.qty}, hay ${prod.stock})`;
+        }
+
+        return `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl border ${exceeds ? 'border-red-300 bg-red-50/40' : 'border-neutral-200 bg-white'}">
+            <div>
+              <p class="text-sm font-bold text-neutral-900">${prod.name}</p>
+              <p class="text-xs text-neutral-500">Precio unitario: S/ ${prod.price.toFixed(2)} • Stock actual: ${prod.stock} ${prod.unit}s</p>
+            </div>
+
+            <div class="flex items-center justify-between sm:justify-end gap-4">
+              <div class="inline-flex items-center border border-neutral-300 rounded-lg bg-neutral-50">
+                <button type="button" onclick="updateQuoteQty('${prod.id}', -1)" class="px-2.5 py-1 text-neutral-700 hover:bg-neutral-200 rounded-l-lg font-bold" aria-label="Disminuir cantidad">-</button>
+                <span class="px-3 py-1 text-sm font-bold ${exceeds ? 'text-red-700' : 'text-neutral-900'}">${item.qty}</span>
+                <button type="button" onclick="updateQuoteQty('${prod.id}', 1)" class="px-2.5 py-1 text-neutral-700 hover:bg-neutral-200 rounded-r-lg font-bold" aria-label="Aumentar cantidad">+</button>
+              </div>
+              <span class="text-sm font-bold text-neutral-900 w-24 text-right">S/ ${subtotal.toFixed(2)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Actualizar tiempos operativos y envío según monto y stock
+      const deliveryEst = document.getElementById('delivery-estimate');
+      const deliveryNote = document.getElementById('delivery-note');
+      const shippingLabel = document.getElementById('shipping-cost-label');
+
+      if (hasStockIssue) {
+        stockWarning.classList.remove('hidden');
+        document.getElementById('stock-warning-desc').textContent = `Has seleccionado más unidades de las disponibles en ${issueProductName}.`;
+        deliveryEst.textContent = 'En 3 a 4 días hábiles';
+        deliveryNote.textContent = 'Requiere reposición de almacén';
+      } else {
+        stockWarning.classList.add('hidden');
+        deliveryEst.textContent = 'Mañana, 10:00 - 13:00';
+        deliveryNote.textContent = 'Stock confirmado en almacén central';
+      }
+
+      if (total >= 300) {
+        shippingLabel.textContent = 'Sin costo (Envío incluido)';
+      } else {
+        shippingLabel.textContent = 'S/ 25.00 (Flete local)';
+        total += 25;
+      }
+
+      document.getElementById('quote-total-amount').textContent = `S/ ${total.toFixed(2)}`;
+      renderAssistant();
+    }
+
+    function saveQuoteDraft() {
+      const now = new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+      showToast(`Borrador de cotización guardado a las ${now}`);
+    }
+
+    function openQuotePreviewModal() {
+      const clientId = document.getElementById('quote-client-select').value;
+      const client = state.clients.find(c => c.id === clientId);
+      const totalText = document.getElementById('quote-total-amount').textContent;
+      const deliveryText = document.getElementById('delivery-estimate').textContent;
+      const shippingText = document.getElementById('shipping-cost-label').textContent;
+
+      const itemsHtml = state.quoteItems.map(item => {
+        const prod = state.catalog.find(p => p.id === item.productId);
+        return `<li class="flex justify-between py-1.5 border-b border-neutral-100">
+          <span>${item.qty}x ${prod.name}</span>
+          <strong class="text-neutral-900">S/ ${(prod.price * item.qty).toFixed(2)}</strong>
+        </li>`;
+      }).join('');
+
+      document.getElementById('quote-modal-body').innerHTML = `
+        <div class="bg-neutral-50 p-3.5 rounded-xl border border-neutral-200 space-y-1">
+          <p class="text-xs text-neutral-500">Cliente</p>
+          <p class="font-bold text-neutral-900">${client.name}</p>
+          <p class="text-xs text-neutral-600">Condición acordada: <strong>${state.quotePaymentMode}</strong> • Entrega: <strong>${deliveryText}</strong></p>
+        </div>
+        <div>
+          <p class="text-xs font-semibold text-neutral-500 uppercase tracking-wider mb-1">Detalle de productos</p>
+          <ul class="text-xs sm:text-sm">${itemsHtml}</ul>
+        </div>
+        <div class="flex items-center justify-between pt-2 text-xs text-neutral-600">
+          <span>Despacho: ${shippingText}</span>
+          <span>Validez: 5 días hábiles</span>
+        </div>
+        <div class="bg-brand-50 p-3.5 rounded-xl border border-brand-200 flex items-center justify-between">
+          <span class="font-semibold text-brand-900">Total a pagar</span>
+          <span class="text-lg font-bold text-brand-800">${totalText}</span>
+        </div>
+      `;
+
+      const modal = document.getElementById('quote-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeQuotePreviewModal() {
+      const modal = document.getElementById('quote-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyQuoteToClipboard() {
+      const clientId = document.getElementById('quote-client-select').value;
+      const client = state.clients.find(c => c.id === clientId);
+      const totalText = document.getElementById('quote-total-amount').textContent;
+      const text = `Cotización Pulso Comercial para ${client.name} | Condición: ${state.quotePaymentMode} | Total: ${totalText}`;
+
+      const tempInput = document.createElement('textarea');
+      tempInput.value = text;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+
+      showToast('Resumen copiado listo para pegar en WhatsApp');
+    }
+
+    function confirmAndSendQuote() {
+      closeQuotePreviewModal();
+      const now = new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+      showToast(`Cotización #COT-2026-084 enviada y registrada (${now})`);
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. ASISTENTE PULSO (HUMAN-AI: Recomendaciones, Guías y Resúmenes)
+    // -----------------------------------------------------------------------
+    function renderAssistant() {
+      const container = document.getElementById('assistant-content');
+
+      if (state.activeTab === 'seguimientos') {
+        container.innerHTML = `
+          <!-- 1. Sugerencia Accionable -->
+          <div class="p-3.5 rounded-xl bg-brand-50 border border-brand-200 space-y-2">
+            <div class="flex items-center gap-1.5 text-xs font-bold text-brand-800">
+              <i class="ph-fill ph-lightbulb text-brand-700 text-base"></i>
+              <span>Sugerencia prioritaria de hoy</span>
+            </div>
+            <p class="text-xs text-neutral-800 leading-relaxed">
+              <strong>Minimarket San José</strong> lleva 36 días sin pedir. Un mensaje breve hoy suele recuperar el pedido semanal.
+            </p>
+            <button type="button" onclick="prepareQuickNoteFor('Minimarket San José')"
+              class="w-full py-2 px-3 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-xs font-semibold transition">
+              Registrar contacto con Minimarket San José
+            </button>
+          </div>
+
+          <!-- 2. Resumen Ejecutivo del Día -->
+          <div class="p-3.5 rounded-xl bg-neutral-50 border border-neutral-200 space-y-2">
+            <div class="flex items-center gap-1.5 text-xs font-bold text-neutral-800">
+              <i class="ph-bold ph-chart-bar text-brand-700 text-base"></i>
+              <span>Resumen de tu cartera</span>
+            </div>
+            <ul class="text-xs text-neutral-600 space-y-1.5">
+              <li class="flex justify-between"><span>Clientes con alto margen:</span> <strong class="text-neutral-900">2 negocios</strong></li>
+              <li class="flex justify-between"><span>Seguimientos pendientes hoy:</span> <strong class="text-brand-700">2 gestiones</strong></li>
+              <li class="flex justify-between"><span>Oportunidades de venta cruzada:</span> <strong class="text-neutral-900">S/ 2,400 est.</strong></li>
+            </ul>
+          </div>
+
+          <!-- 3. Explicación de cómo funciona -->
+          <details class="group p-3.5 rounded-xl bg-white border border-neutral-200">
+            <summary class="flex items-center justify-between cursor-pointer text-xs font-bold text-neutral-800 list-none">
+              <span class="flex items-center gap-1.5">
+                <i class="ph-bold ph-question text-brand-700 text-base"></i>
+                <span>¿Cómo se ordenan los pendientes?</span>
+              </span>
+              <i class="ph-bold ph-caret-down text-neutral-500 group-open:rotate-180 transition-transform"></i>
+            </summary>
+            <p class="text-xs text-neutral-600 mt-2 leading-relaxed">
+              Priorizamos automáticamente los clientes según tu margen de ganancia, los días transcurridos desde su última compra y los compromisos agendados para hoy.
+            </p>
+          </details>
+        `;
+      } else if (state.activeTab === 'clientes') {
+        container.innerHTML = `
+          <!-- 1. Sugerencia Accionable -->
+          <div class="p-3.5 rounded-xl bg-brand-50 border border-brand-200 space-y-2">
+            <div class="flex items-center gap-1.5 text-xs font-bold text-brand-800">
+              <i class="ph-fill ph-sparkle text-brand-700 text-base"></i>
+              <span>Consejo de registro rápido</span>
+            </div>
+            <p class="text-xs text-neutral-800 leading-relaxed">
+              Si estás en visita, guarda solo el <strong>nombre, teléfono y forma de pago</strong>. Puedes pedir el RUC y la dirección al cerrar la primera venta.
+            </p>
+          </div>
+
+          <!-- 2. Resumen de Estado -->
+          <div class="p-3.5 rounded-xl bg-neutral-50 border border-neutral-200 space-y-2">
+            <div class="flex items-center gap-1.5 text-xs font-bold text-neutral-800">
+              <i class="ph-bold ph-users text-brand-700 text-base"></i>
+              <span>Resumen del directorio</span>
+            </div>
+            <p class="text-xs text-neutral-600 leading-relaxed">
+              Tienes <strong>${state.clients.length} clientes activos</strong> sincronizados. Todos los cambios se guardan como borrador mientras escribes para que nunca pierdas información.
+            </p>
+          </div>
+
+          <!-- 3. Explicación de cómo funciona -->
+          <details class="group p-3.5 rounded-xl bg-white border border-neutral-200" open>
+            <summary class="flex items-center justify-between cursor-pointer text-xs font-bold text-neutral-800 list-none">
+              <span class="flex items-center gap-1.5">
+                <i class="ph-bold ph-question text-brand-700 text-base"></i>
+                <span>¿Qué pasa si un cliente ya existe?</span>
+              </span>
+              <i class="ph-bold ph-caret-down text-neutral-500 group-open:rotate-180 transition-transform"></i>
+            </summary>
+            <p class="text-xs text-neutral-600 mt-2 leading-relaxed">
+              El sistema detecta nombres similares mientras escribes y te permite abrir su ficha actual con un botón para actualizar sus datos sin duplicar el contacto.
+            </p>
+          </details>
+        `;
+      } else {
+        // Pantalla 3: Cotizador
+        const clientId = document.getElementById('quote-client-select')?.value || 'cli-1';
+        const client = state.clients.find(c => c.id === clientId) || state.clients[0];
+        const hasDrill = state.quoteItems.some(i => i.productId === 'prod-4');
+
+        container.innerHTML = `
+          <!-- 1. Recomendación de Venta Cruzada -->
+          <div class="p-3.5 rounded-xl bg-brand-50 border border-brand-200 space-y-2">
+            <div class="flex items-center gap-1.5 text-xs font-bold text-brand-800">
+              <i class="ph-fill ph-trend-up text-brand-700 text-base"></i>
+              <span>Sugerencia para aumentar el pedido</span>
+            </div>
+            <p class="text-xs text-neutral-800 leading-relaxed">
+              ${hasDrill
+                ? 'Ya incluiste el <strong>Taladro Percutor</strong>. Puedes ofrecer cajas de tornillos galvanizados como complemento.'
+                : `A <strong>${client.name}</strong> suele interesarle complementar sus pedidos con el <strong>Taladro Percutor Industrial (3 en stock)</strong>.`}
+            </p>
+            ${!hasDrill ? `
+              <button type="button" onclick="addProductToQuote('prod-4')"
+                class="w-full py-2 px-3 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-xs font-semibold transition">
+                + Añadir Taladro Percutor (S/ 340.00)
+              </button>
+            ` : ''}
+          </div>
+
+          <!-- 2. Resumen de Condiciones del Cliente -->
+          <div class="p-3.5 rounded-xl bg-neutral-50 border border-neutral-200 space-y-1.5">
+            <div class="flex items-center gap-1.5 text-xs font-bold text-neutral-800">
+              <i class="ph-bold ph-file-search text-brand-700 text-base"></i>
+              <span>Resumen de ${client.name}</span>
+            </div>
+            <p class="text-xs text-neutral-600">• Pago habitual: <strong class="text-neutral-900">${client.paymentTerm}</strong></p>
+            <p class="text-xs text-neutral-600">• Último pedido: <strong class="text-neutral-900">${client.lastOrderSummary}</strong></p>
+            <p class="text-xs text-neutral-600">• Margen estimado: <strong class="text-emerald-700">${client.marginLevel}</strong></p>
+          </div>
+
+          <!-- 3. Explicación de Tiempos Operativos y Crédito -->
+          <details class="group p-3.5 rounded-xl bg-white border border-neutral-200">
+            <summary class="flex items-center justify-between cursor-pointer text-xs font-bold text-neutral-800 list-none">
+              <span class="flex items-center gap-1.5">
+                <i class="ph-bold ph-question text-brand-700 text-base"></i>
+                <span>¿Cómo se calcula la fecha de entrega?</span>
+              </span>
+              <i class="ph-bold ph-caret-down text-neutral-500 group-open:rotate-180 transition-transform"></i>
+            </summary>
+            <p class="text-xs text-neutral-600 mt-2 leading-relaxed">
+              Si todos los productos tienen stock disponible en almacén central, el despacho se programa para las siguientes 24 horas hábiles. Si algún ítem supera el stock, se suman 48 horas de reposición.
+            </p>
+          </details>
+        `;
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. UTILIDAD DE NOTIFICACIÓN INEQUÍVOCA (TOAST CON DESHACER)
+    // -----------------------------------------------------------------------
+    function showToast(message, undoCallback = null) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto bg-neutral-900 text-white px-4 py-3 rounded-xl shadow-lg border border-neutral-700 flex items-center justify-between gap-3 text-xs sm:text-sm fade-in';
+
+      const textSpan = document.createElement('span');
+      textSpan.className = 'flex items-center gap-2';
+      textSpan.innerHTML = `<i class="ph-fill ph-check-circle text-emerald-400 text-base shrink-0"></i><span>${message}</span>`;
+      toast.appendChild(textSpan);
+
+      if (undoCallback) {
+        const undoBtn = document.createElement('button');
+        undoBtn.type = 'button';
+        undoBtn.className = 'shrink-0 px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white font-semibold text-xs transition';
+        undoBtn.textContent = 'Deshacer';
+        undoBtn.onclick = () => {
+          undoCallback();
+          toast.remove();
+        };
+        toast.appendChild(undoBtn);
+      }
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        if (toast.parentElement) toast.remove();
+      }, 4500);
+    }
+
+    // -----------------------------------------------------------------------
+    // 9. INICIALIZACIÓN AL CARGAR LA PÁGINA
+    // -----------------------------------------------------------------------
+    window.onload = function () {
+      renderOpportunities();
+      renderRegisteredClients();
+      populateQuoteClientSelect();
+      renderCatalog();
+      renderQuoteSummary();
+      renderAssistant();
+    };
+  </script>
+</body>
+</html>
